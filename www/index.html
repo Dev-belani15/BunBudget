@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>BunBudget</title><link rel="stylesheet" href="style.css">
+</head><body>
+<header><strong><img src="bun.svg" alt="">BunBudget</strong><button id="setup">Set budget</button></header>
+<main>
+<div class="month"><button aria-label="Previous month" id="prev">‹</button><b id="period"></b><button aria-label="Next month" id="next">›</button></div>
+<section id="hero"></section>
+<aside id="review" hidden></aside>
+<section id="planning" class="panel" hidden>
+<h2>Plan your budget</h2>
+<p id="opens"></p>
+<button class="primary" id="current">Back to this month</button>
+</section>
+<div id="activity">
+<div class="heading"><h2>Quick add</h2><button class="primary" id="add">＋ Add expense</button></div>
+<div id="quick"></div>
+<div class="columns">
+<section class="panel"><h2>Spending by category</h2><div id="chart"></div></section>
+<section class="panel"><div class="heading"><h2>Recent expenses</h2><button id="more">View all</button></div><div id="rows"></div></section>
+</div>
+</div>
+<footer id="mode"></footer>
+</main>
+<dialog><form id="editor"></form></dialog>
+<script src="app.js"></script></body></html>

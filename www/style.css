@@ -1,0 +1,46 @@
+*{box-sizing:border-box}
+:root{font:15px "Segoe UI",system-ui,sans-serif;color:#29253f;background:#f7f6fc;--purple:#6944d6}
+body{max-width:960px;margin:auto;padding:calc(22px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom))}
+header,strong,.heading,.month,.line,.item,#quick,#chart{display:flex;align-items:center;justify-content:space-between;gap:10px}
+strong{font-size:24px;letter-spacing:-1px;gap:5px}strong img{width:44px}
+button,input,select{font:inherit;color:inherit}button{border:none;background:none;font-weight:600;cursor:pointer;color:var(--purple);padding:9px 0;touch-action:manipulation}
+button:hover{filter:brightness(.91)}button:active{transform:scale(.97)}
+#setup,.month button{border:1px solid #e6e0f6;background:white;border-radius:14px;padding:10px 16px}
+.month{justify-content:center;margin:20px 0;font-size:18px}.month b{min-width:156px;text-align:center}.month button{font:25px/1 Arial;padding:5px 13px}
+#hero{border-radius:26px;background:radial-gradient(ellipse at 85% 115%,#ffffff19 0 31%,transparent 31.2%),linear-gradient(115deg,#6137cd,#9464f4);color:white;padding:28px 32px;position:relative;overflow:hidden}
+#hero img{position:absolute;right:6%;height:80%;top:3%}
+#hero button{color:white;padding:0;text-decoration:underline;text-underline-offset:3px}
+h1{font-size:clamp(30px,5vw,46px);margin:4px 0 12px;letter-spacing:-1px;overflow-wrap:anywhere;max-width:70%}
+.bar{height:10px;border-radius:10px;background:#ffffff47;margin:22px 0 10px;overflow:hidden}.bar div{height:100%;background:#ffe38a;border-radius:10px}
+.line{font-size:14px;font-weight:500}
+h2{font-size:19px;letter-spacing:-.45px;margin:0}
+#activity>.heading{margin:24px 0 14px}
+#planning,#review{margin-top:20px;text-align:center}
+#review button{background:#fff1cf;border-radius:12px;color:#734815;padding:12px 16px;width:100%}
+#planning p{margin:8px 0 18px}
+#dateError{color:#ad2040;text-align:left;margin:6px 0;font-weight:500}
+.primary{background:var(--purple);color:white;border-radius:14px;padding:12px 17px}
+#quick{display:grid;grid-template-columns:repeat(6,1fr)}
+#quick button,.panel,dialog{background:white;border-radius:21px;border:1px solid #ece9f6;box-shadow:0 4px 14px #35256b06}
+#quick button{padding:14px 0;color:inherit;font-size:14px}
+i{display:grid;place-items:center;border-radius:16px;width:44px;height:44px;font:23px "Segoe UI Emoji",sans-serif;flex:none}
+#quick i{margin:0 auto 7px}
+.columns{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:22px}
+.panel{padding:22px;min-width:0}.panel h2{line-height:36px}
+.item{padding:12px 0;width:100%;font-size:14px;color:inherit;text-align:left;border-bottom:1px solid #f0eef6}
+.item:last-child{border:0}.item span{flex:1;overflow-wrap:anywhere}small{display:block;color:#77738c;font-weight:400;margin-top:3px}
+#chart{margin-top:20px;gap:20px;flex-wrap:wrap}.ring{width:40%;aspect-ratio:1;position:relative;margin:auto;border-radius:50%}
+.ring div{position:absolute;inset:12%;border-radius:50%;background:white;display:grid;align-content:center;text-align:center;font-size:14px;overflow-wrap:anywhere}
+.legend{flex:1;min-width:155px}.legend .line{margin:12px 0;font-size:13px}.legend span{flex:1}.dot{width:10px;height:10px;border-radius:50%}
+footer,p{text-align:center;color:#706c83;font-size:14px;margin:20px auto}footer button{margin-left:8px}
+dialog{color:inherit;width:min(420px,95%);padding:24px;max-height:90dvh}dialog::backdrop{background:#21163477}
+label{display:block;font-weight:600;margin:16px 0}input,select{background:#faf9ff;padding:13px;border:1px solid #ded8ef;font-size:16px;width:100%;min-width:0;border-radius:12px;margin-top:5px}
+input[type=number]{font-size:26px}form .primary{width:100%}.danger{color:#b22849;margin-top:8px}
+@media(max-width:760px){
+body{padding-inline:16px}.columns{grid-template-columns:1fr;gap:14px;margin-top:16px}
+#quick{grid-template-columns:repeat(3,1fr);gap:8px}#quick button{padding:9px 0;font-size:13px;border-radius:16px}
+#hero{padding:21px 18px}#hero img{height:auto;width:33%;top:8%;right:2%}
+#hero .line{font-size:12px}.panel{padding:16px}.month{margin:15px 0}
+h2{font-size:17px}#setup,.primary{font-size:14px;padding:11px}strong{font-size:21px}#chart{gap:10px;margin-top:10px}
+}
+.sample{background:#ffffff30;border-radius:8px;padding:3px 6px;font-size:12px;margin-right:3px}

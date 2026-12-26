@@ -7,7 +7,7 @@ const html = fs.readFileSync('www/index.html','utf8')
 const script = fs.readFileSync('www/app.js','utf8')
 const key = 'bunbudget.v1'
 
-function tracker(t, {day='2026-12-26', entries=[]}={}) {
+function tracker(t, {day='2026-12-26', entries=[],raw}={}) {
   const dom = new JSDOM(html, {url:'https://local.test',runScripts:'outside-only'})
   const {window} = dom
   t.after(()=>window.close())
@@ -17,7 +17,7 @@ function tracker(t, {day='2026-12-26', entries=[]}={}) {
   window.Date = class extends Date {
     constructor(...args){super(...(args.length ? args : [day+'T00:05:00']))}
   }
-  window.localStorage.setItem(key,JSON.stringify({
+  window.localStorage.setItem(key,raw??JSON.stringify({
     currency:'INR',limits:{'2026-12':100000},
     entries:entries.map((date,id)=>({id,date,cat:0,note:'Lunch',amount:2500}))
   }))
@@ -25,7 +25,7 @@ function tracker(t, {day='2026-12-26', entries=[]}={}) {
   const find = selector=>window.document.querySelector(selector)
   const form = find('form')
   return {
-    find,form,read:()=>JSON.parse(window.localStorage.getItem(key)),
+    window,find,form,read:()=>JSON.parse(window.localStorage.getItem(key)),
     click:selector=>find(selector).click(),
     changeDay(value){
       day=value
@@ -33,6 +33,52 @@ function tracker(t, {day='2026-12-26', entries=[]}={}) {
     }
   }
 }
+
+test('unreadable storage leaves the original data intact',t=>{
+  const {window,find}=tracker(t,{raw:'{"entries":'})
+  assert.ok(find('#retry'))
+  assert.equal(window.localStorage.getItem(key),'{"entries":')
+})
+
+test('another window cannot silently overwrite a newer budget',t=>{
+  const {window,click,form,read}=tracker(t)
+  click('#setup')
+  form.elements.amount.value='52'
+  const newer=read()
+  newer.limits['2026-12']=7000
+  window.localStorage.setItem(key,JSON.stringify(newer))
+  let message=''
+  window.alert=text=>message=text
+  click('form .primary')
+  assert.deepEqual(read(),newer)
+  assert.match(message,/another window/)
+})
+
+test('budget currency updates immediately and decimal totals stay accurate',t=>{
+  const {window,click,form,find}=tracker(t)
+  click('#setup')
+  form.elements.currency.value='USD'
+  form.elements.currency.dispatchEvent(new window.Event('change'))
+  assert.equal(find('#unit').textContent,'USD')
+  form.elements.amount.value='100.20'
+  click('form .primary')
+  click('#add')
+  form.elements.amount.value='0.29'
+  click('form .primary')
+  assert.equal(find('h1').textContent,'$99.91')
+})
+
+test('a failed write preserves both the old balance and the open form',t=>{
+  const {window,click,form,read,find}=tracker(t)
+  window.Storage.prototype.setItem=()=>{throw new Error('quota')}
+  window.alert=()=>{}
+  click('#add')
+  form.elements.amount.value='75'
+  click('form .primary')
+  assert.equal(find('dialog').open,true)
+  assert.equal(form.elements.amount.value,'75')
+  assert.equal(read().entries.length,0)
+})
 
 test('future months only allow planning, with a separate budget across the year boundary',t=>{
   const {find,form,click,read}=tracker(t)

@@ -17,7 +17,36 @@ example.entries = ['Lunch','Cab ride','Groceries','Movie tickets','Electricity',
  note,id,cat:[0,1,0,4,3,2,1,0][id],amount:[320,180,2340,650,3500,2690,1570,1100][id]*100,
  date:month+'-'+pad(Math.max(1,new Date().getDate()-Math.floor(id/2)))
 }))
-let data = JSON.parse(localStorage.getItem(key)) || example
+const currencies=['INR','USD','EUR','GBP','CAD','AUD','PHP','SGD','AED','BDT','PKR']
+const validAmount = cents => Number.isSafeInteger(cents) && cents>0 && cents<=99999999900
+function readTracker(raw){
+ if(raw===null)return example
+ const saved=JSON.parse(raw)
+ if(!currencies.includes(saved.currency) || !saved.limits || typeof saved.limits!=='object' ||
+    Array.isArray(saved.limits) || !Object.values(saved.limits).every(validAmount) ||
+    !Array.isArray(saved.entries))throw new Error('Invalid budget')
+ const ids=new Set()
+ for(const item of saved.entries){
+  const date=new Date(item.date+'T12:00')
+  if(!Number.isSafeInteger(item.id) || ids.has(item.id) || !validAmount(item.amount) ||
+     !Number.isInteger(item.cat) || !cats[item.cat] || typeof item.note!=='string' ||
+     !Number.isFinite(date.getTime()) || dateKey(date)!==item.date)throw new Error('Invalid expense')
+  ids.add(item.id)
+ }
+ return saved
+}
+let snapshot, data
+function loadTracker(){
+ try{
+  snapshot=localStorage.getItem(key)
+  data=readTracker(snapshot)
+  render()
+ }catch{
+  $('setup').hidden=true
+  document.querySelector('main').innerHTML='<section class="panel"><h2>Could not open your budget</h2><p>Check storage access and try again. Your saved data has been left in place.</p><button id="retry">Retry</button></section>'
+  $('retry').onclick=()=>location.reload()
+ }
+}
 const demo = () => data === example
 const money = cents => (cents/100).toLocaleString(data.currency==='INR'?'en-IN':'en-US',{style:'currency',currency:data.currency,minimumFractionDigits:cents%100?2:0})
 const escapeText = value => value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
@@ -25,7 +54,17 @@ const icon = c => '<i style="background:'+c[2]+'26">'+c[1]+'</i>'
 const entries = () => data.entries.filter(e=>e.date<=displayedDay && e.date.slice(0,7)===month).sort((a,b)=>b.date.localeCompare(a.date))
 const futureEntries = () => data.entries.filter(e=>e.date>displayedDay).sort((a,b)=>a.date.localeCompare(b.date))
 function save(next,period=month){
- try {localStorage.setItem(key,JSON.stringify(next))}
+ try {
+  if(localStorage.getItem(key)!==snapshot){
+   dialog.close()
+   loadTracker()
+   alert('Your budget changed in another window. Review the latest entries and try again.')
+   return
+  }
+  const raw=JSON.stringify(next)
+  localStorage.setItem(key,raw)
+  snapshot=raw
+ }
  catch {alert('Cannot save on this device. Check available storage.');return}
  data=next
  month=period
@@ -96,22 +135,33 @@ function openForm(title,body,submit,action){
  $('close').onclick=()=>dialog.close()
  $('editor').onsubmit=event=>{
   event.preventDefault()
-  action?.(Object.fromEntries(new FormData($('editor'))))
+  if(!dialog.open)return
+  const values=Object.fromEntries(new FormData($('editor')))
+  if('amount' in values){
+   const cents=Math.round(Number(values.amount)*100)
+   if(!validAmount(cents) || cents/100!==Number(values.amount)){
+    const field=$('editor').elements.amount
+    field.setCustomValidity('Enter a positive amount with up to two decimal places.')
+    field.oninput=()=>field.setCustomValidity('')
+    field.reportValidity()
+    return
+   }
+   values.cents=cents
+  }
+  action?.(values)
  }
  if(!dialog.open)dialog.showModal()
  $('editor').querySelector('input')?.focus()
 }
-const amountField = value => `<label>Amount (${data.currency})<input autofocus required type="number" inputmode="decimal" name="amount" placeholder="0.00" min="0.01" max="999999999" step=".01" value="${value?value/100:''}"></label>`
+const amountField = value => `<label>Amount (<span id="unit">${data.currency}</span>)<input autofocus required type="number" inputmode="decimal" name="amount" placeholder="0.00" min="0.01" max="999999999" step=".01" value="${value?value/100:''}"></label>`
 function budget(){
- const currencies=['INR','USD','EUR','GBP','CAD','AUD','PHP','SGD','AED','BDT','PKR']
  openForm('Monthly budget',`<p>${$('period').textContent}</p>${amountField(demo()?0:data.limits[month])}
  <label>Currency for all months<select name="currency">${currencies.map(c=>'<option '+(c===data.currency?'selected':'')+'>'+c+'</option>').join('')}</select></label>
  <p>${demo()?'Saving starts your own tracker without sample expenses.':'Changing currency keeps the same numbers across all months.'}</p>`,'Save budget',v=>{
-  const next=demo()?fresh(v.currency):structuredClone(data)
-  next.currency=v.currency
-  next.limits[month]=Math.round(Number(v.amount)*100)
-  save(next)
+  const source=demo()?fresh(v.currency):data
+  save({...source,currency:v.currency,limits:{...source.limits,[month]:v.cents}})
  })
+ $('editor').elements.currency.onchange=event=>$('unit').textContent=event.target.value
 }
 function expense(index=0,entry){
  const now=today()
@@ -127,8 +177,10 @@ function expense(index=0,entry){
  <p id="dateError" role="alert" hidden>Choose today or an earlier date.</p>
  ${demo()?'<p>Saving starts your own tracker without sample expenses.</p>':''}`,entry?'Save changes':'Save expense',v=>{
   if(!checkDate() || !v.date || v.date>today())return
-  const next=demo()?fresh(data.currency):structuredClone(data)
-  const item={id:entry?.id??Date.now(),cat:Number(v.cat),amount:Math.round(Number(v.amount)*100),date:v.date,note:v.note.trim()}
+  const next=demo()?fresh(data.currency):{...data,entries:[...data.entries]}
+  let id=entry?.id??Date.now()
+  while(!entry && next.entries.some(e=>e.id===id))id++
+  const item={id,cat:Number(v.cat),amount:v.cents,date:v.date,note:v.note.trim()}
   if(entry)next.entries[next.entries.findIndex(e=>e.id===entry.id)]=item
   else next.entries.unshift(item)
   save(next,item.date.slice(0,7))
@@ -179,6 +231,7 @@ $('more').onclick=()=>{
 }
 // Refresh date limits after midnight, including when the phone wakes up.
 function refreshDay(){
+ if(!document.getElementById('period'))return
  const now=today()
  if(now===displayedDay)return
  if(dialog.open){
@@ -193,5 +246,8 @@ dialog.addEventListener('close',refreshDay)
 document.addEventListener('visibilitychange',refreshDay)
 window.addEventListener('focus',refreshDay)
 setInterval(refreshDay,30000)
-render()
+window.addEventListener('storage',event=>{
+ if((event.key===key || event.key===null) && !dialog.open && $('period'))loadTracker()
+})
+loadTracker()
 

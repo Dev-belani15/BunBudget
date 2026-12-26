@@ -1,5 +1,7 @@
 # BunBudget
 
+[Download the Android APK v1.0.1 (debug build)](https://github.com/Dev-belani15/BunBudget/raw/refs/heads/main/downloads/BunBudget-1.0.1.apk)
+
 Run npm ci with Node 24, then npm run sync. The shared interface lives in www. Open www/index.html for a local preview with separate storage.
 
 On macOS, run npx cap open ios, select the App target and set your signing team to run on iPhone. The bundle ID app.pocket.bunbudget is provisional. The iPhone build requires Xcode and has not been tested.
@@ -13,3 +15,4 @@ The first save replaces the sample view with a personal tracker. Data is stored 
 Future months are for budget planning. Expenses must be dated today or earlier according to the device's local calendar. If you recorded a future expense with an earlier version, use Review future-dated expenses to change its date or delete it. It remains excluded from spending until the recorded date arrives.
 
 Run npm test to check expense dates, month changes, and existing data.
+

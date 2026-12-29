@@ -4,13 +4,17 @@
 
 ![Platform](https://img.shields.io/badge/platform-Android%20%7C%20iOS-blue)
 ![Built with](https://img.shields.io/badge/built%20with-Capacitor-119EFF)
-![License](https://img.shields.io/badge/license-MIT-green)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black) ![Local First](https://img.shields.io/badge/Local--First-2ea44f) ![License](https://img.shields.io/badge/license-MIT-green)
 
 ## Download
 
 [Download the Android APK v1.0.2 (debug build)](https://github.com/Dev-belani15/BunBudget/raw/refs/heads/main/downloads/BunBudget-1.0.2.apk)
 
 > The provided APK is a debug build for testing.
+
+## Overview
+
+BunBudget helps users plan spending, track expenses and organize monthly budgets from a single local-first interface. It does not require registration or cloud services. Android has a downloadable debug build; iOS support is prepared through Capacitor but has not been tested on a device.
 
 ## Features
 
@@ -37,13 +41,24 @@ Run `npm ci` with Node 24, then `npm run sync`. The shared interface lives in `w
 
 **Tests:** run `npm test` to check expense dates, month changes, and existing data.
 
-## Honest Notes
+## Privacy & limitations
 
 - The first save replaces the sample view with a personal tracker.
 - Data is stored in localStorage with no cloud sync or backup. Clearing app data or uninstalling can erase it.
 - The currency selector changes the displayed unit for all months without conversion.
 
-## Version 1.0.2
+## Project structure
+
+- `www/` — shared web interface and local storage logic
+- `android/` — Android Capacitor project
+- `ios/` — iOS Capacitor project
+- `downloads/` — available Android debug APK
+
+## Testing
+
+Run `npm test` from the repository root for the local expense-date, budget-month and persistence checks.
+
+## Release notes — v1.0.2
 
 - Checks for conflicting changes before saving
 - Protects unreadable data from being overwritten

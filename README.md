@@ -1,5 +1,7 @@
 # BunBudget
 
+[![Build and checks](https://github.com/Dev-belani15/BunBudget/actions/workflows/ci.yml/badge.svg)](https://github.com/Dev-belani15/BunBudget/actions/workflows/ci.yml)
+
 **A simple personal budget and expense tracker for Android and iOS — local-first, no account, no cloud.**
 
 ![Platform](https://img.shields.io/badge/platform-Android%20%7C%20iOS-blue)
@@ -72,3 +74,7 @@ MIT — see [LICENSE](LICENSE).
 ---
 
 Built by [Dev Belani](https://github.com/Dev-belani15)
+
+## Project guidelines
+
+[Contributing](CONTRIBUTING.md) · [Security policy](SECURITY.md)
